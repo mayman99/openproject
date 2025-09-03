@@ -46,6 +46,11 @@ module Bim::Bcf
                touch: true
 
     has_many :comments, class_name: "Bim::Bcf::Comment"
+    
+    has_and_belongs_to_many :work_packages,
+                            class_name: 'WorkPackage',
+                            join_table: 'bcf_viewpoints_work_packages'
+    
     delegate :project, :project_id, to: :issue, allow_nil: true
 
     validates :issue, presence: true
