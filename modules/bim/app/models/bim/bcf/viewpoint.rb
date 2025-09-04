@@ -49,8 +49,10 @@ module Bim::Bcf
     
     has_and_belongs_to_many :work_packages,
                             class_name: 'WorkPackage',
-                            join_table: 'bcf_viewpoints_work_packages'
-    
+                            join_table: 'bcf_viewpoints_work_packages',
+                            foreign_key: 'bcf_viewpoint_id',
+                            association_foreign_key: 'work_package_id'
+
     delegate :project, :project_id, to: :issue, allow_nil: true
 
     validates :issue, presence: true

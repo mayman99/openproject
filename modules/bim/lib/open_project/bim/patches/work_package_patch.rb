@@ -31,8 +31,38 @@ module OpenProject::Bim::Patches::WorkPackagePatch
     base.class_eval do
       has_one :bcf_issue, class_name: "::Bim::Bcf::Issue", foreign_key: "work_package_id"
 
+      # Virtual attribute for API to accept BCF viewpoint IDs
+      attr_accessor :bcf_viewpoint_ids
+
       def bcf_issue?
         bcf_issue.present?
+      end
+
+      # Getter for bcf_viewpoint_ids that returns current associated viewpoint IDs
+      def bcf_viewpoint_ids
+        @bcf_viewpoint_ids ||= bcf_viewpoints.pluck(:id) if respond_to?(:bcf_viewpoints)
+      end
+
+      # Setter for bcf_viewpoint_ids that updates the association
+      def bcf_viewpoint_ids=(ids)
+        @bcf_viewpoint_ids = Array(ids).compact.map(&:to_i).reject(&:zero?)
+        
+        if respond_to?(:bcf_viewpoints) && persisted?
+          # Update the association immediately if the work package is saved
+          self.bcf_viewpoints = ::Bim::Bcf::Viewpoint.where(id: @bcf_viewpoint_ids)
+        end
+      end
+
+      # Hook to save bcf_viewpoint_ids after work package is saved
+      after_save :update_bcf_viewpoint_associations, if: -> { @bcf_viewpoint_ids.present? }
+
+      private
+
+      def update_bcf_viewpoint_associations
+        return unless respond_to?(:bcf_viewpoints) && @bcf_viewpoint_ids.present?
+
+        self.bcf_viewpoints = ::Bim::Bcf::Viewpoint.where(id: @bcf_viewpoint_ids)
+        @bcf_viewpoint_ids = nil # Reset after update
       end
     end
   end

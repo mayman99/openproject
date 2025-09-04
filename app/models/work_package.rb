@@ -73,7 +73,9 @@ class WorkPackage < ApplicationRecord
 
   has_and_belongs_to_many :bcf_viewpoints, # rubocop:disable Rails/HasAndBelongsToMany
                           class_name: 'Bim::Bcf::Viewpoint',
-                          join_table: 'bcf_viewpoints_work_packages'
+                          join_table: 'bcf_viewpoints_work_packages',
+                          foreign_key: 'work_package_id',
+                          association_foreign_key: 'bcf_viewpoint_id'
 
   has_many :meeting_agenda_items, dependent: :nullify
   # The MeetingAgendaItem has a default order, but the ordered field is not part of the select

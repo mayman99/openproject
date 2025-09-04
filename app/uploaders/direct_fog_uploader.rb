@@ -64,24 +64,30 @@ class DirectFogUploader < FogFileUploader
     # @param success_action_redirect [String] URL to redirect to if successful (none by default, using status).
     # @param success_action_status [String] The HTTP status to return on success (201 by default).
     # @param max_file_size [Integer] The maximum file size to be allowed in bytes.
-    def direct_fog_hash(
-      attachment:,
-      success_action_redirect: nil,
-      success_action_status: "201",
-      max_file_size: Setting.attachment_max_size * 1024
-    )
-      uploader = direct_fog_hash_uploader attachment, success_action_redirect, success_action_status
-      hash = uploader
-        .direct_fog_hash(enforce_utf8: false, max_file_size:)
-        .merge(extra_fog_hash_attributes(uploader:))
+def direct_fog_hash(
+  attachment:,
+  success_action_redirect: nil,
+  success_action_status: "201",
+  max_file_size: 200.megabytes
+)
+  # Set a custom limit for IFC files
+  max_file_size ||= if attachment.filename&.downcase&.end_with?('.ifc')
+    200.megabytes # or your desired limit in bytes
+  else
+    Setting.attachment_max_size * 1024
+  end
 
-      if success_action_redirect.present?
-        hash.merge(success_action_redirect:)
-      else
-        hash.merge(success_action_status:)
-      end
-    end
+  uploader = direct_fog_hash_uploader attachment, success_action_redirect, success_action_status
+  hash = uploader
+    .direct_fog_hash(enforce_utf8: false, max_file_size:)
+    .merge(extra_fog_hash_attributes(uploader:))
 
+  if success_action_redirect.present?
+    hash.merge(success_action_redirect:)
+  else
+    hash.merge(success_action_status:)
+  end
+end
     def extra_fog_hash_attributes(uploader:)
       return {} unless include_content_type?(uploader)
 

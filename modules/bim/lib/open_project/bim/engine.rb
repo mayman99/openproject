@@ -142,6 +142,9 @@ module OpenProject::Bim
     config.to_prepare do
       # needed for `#bcf_issue?` calls in the work package representer
       ::API::V3::WorkPackages::WorkPackageRepresenter.to_eager_load << :bcf_issue
+      
+      # Patch work package contracts to support bcf_viewpoint_ids
+      ::WorkPackages::BaseContract.include(OpenProject::Bim::Patches::WorkPackageContractPatch)
     end
 
     extend_api_response(:v3, :work_packages, :work_package) do
@@ -170,13 +173,27 @@ module OpenProject::Bim
 
       links :bcfViewpoints,
             cache_if: -> { current_user.allowed_in_project?(:view_linked_issues, represented.project) } do
-        next unless represented.bcf_issue?
-
-        represented.bcf_issue.viewpoints.map do |viewpoint|
-          {
-            href: bcf_v2_1_paths.viewpoint(represented.project.identifier, represented.bcf_issue.uuid, viewpoint.uuid)
-          }
+        viewpoints = []
+        
+        # Include viewpoints from traditional BCF issue (if exists)
+        if represented.bcf_issue?
+          viewpoints += represented.bcf_issue.viewpoints.map do |viewpoint|
+            {
+              href: bcf_v2_1_paths.viewpoint(represented.project.identifier, represented.bcf_issue.uuid, viewpoint.uuid)
+            }
+          end
         end
+        
+        # Include directly linked viewpoints through many-to-many relationship
+        if represented.respond_to?(:bcf_viewpoints) && represented.bcf_viewpoints.any?
+          viewpoints += represented.bcf_viewpoints.includes(:issue).map do |viewpoint|
+            {
+              href: bcf_v2_1_paths.viewpoint(represented.project.identifier, viewpoint.issue.uuid, viewpoint.uuid)
+            }
+          end
+        end
+        
+        viewpoints
       end
     end
 
@@ -184,6 +201,29 @@ module OpenProject::Bim
       require_relative "patches/api/v3/export_formats"
 
       prepend Patches::API::V3::ExportFormats
+    end
+
+    extend_api_response(:v3, :work_packages, :work_package_payload) do
+      property :bcf_viewpoints,
+               exec_context: :decorator,
+               getter: ->(*) {},
+               setter: ->(fragment:, **) do
+                 next unless fragment.is_a?(Array)
+
+                 ids = fragment.map do |link|
+                   ::API::Utilities::ResourceLinkParser.parse_id(
+                     link["href"],
+                     property: :bcf_viewpoint,
+                     expected_version: "2.1",
+                     expected_namespace: "bcf"
+                   )
+                 end
+
+                 represented.bcf_viewpoint_ids = ids
+               end,
+               skip_render: ->(*) { true },
+               linked_resource: true,
+               uncacheable: true
     end
 
     extend_api_response(:v3, :work_packages, :schema, :work_package_schema) do
