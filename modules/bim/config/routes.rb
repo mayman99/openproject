@@ -33,6 +33,19 @@ Rails.application.routes.draw do
     scope "projects/:project_id", as: "project" do
       get "bcf/menu" => "bim/menus#show"
 
+      # Activity-based work package creation
+      namespace :api do
+        namespace :v1 do
+          resources :activities, only: [] do
+            collection do
+              post :create_from_activity
+              post :create_batch_from_activities
+              get :test_python_connection
+            end
+          end
+        end
+      end
+
       resources :issues, controller: "bim/bcf/issues", except: :index do
         get :upload, action: :upload, on: :collection
         post :prepare_import, action: :prepare_import, on: :collection

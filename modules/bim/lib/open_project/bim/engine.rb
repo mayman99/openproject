@@ -224,6 +224,26 @@ module OpenProject::Bim
                skip_render: ->(*) { true },
                linked_resource: true,
                uncacheable: true
+
+      property :bcf_viewpoint_ids,
+               exec_context: :decorator,
+               getter: ->(*) { represented.bcf_viewpoint_ids },
+               setter: ->(fragment:, **) do
+                 next unless fragment.is_a?(Array)
+                 represented.bcf_viewpoint_ids = fragment.map(&:to_i)
+               end,
+               skip_render: ->(*) { true },
+               uncacheable: true
+
+      property :bcf_viewpoints_data,
+               exec_context: :decorator,
+               getter: ->(*) { represented.bcf_viewpoints_data },
+               setter: ->(fragment:, **) do
+                 next unless fragment.is_a?(Array)
+                 represented.bcf_viewpoints_data = fragment
+               end,
+               skip_render: ->(*) { true },
+               uncacheable: true
     end
 
     extend_api_response(:v3, :work_packages, :schema, :work_package_schema) do
@@ -231,6 +251,13 @@ module OpenProject::Bim
              type: "BCF Thumbnail",
              required: false,
              writable: false,
+             show_if: ->(*) { represented&.project&.module_enabled?(:bim) }
+
+      schema :bcf_viewpoint_ids,
+             type: "bcf-viewpoints",
+             name_source: :bcf_viewpoint_ids,
+             required: false,
+             writable: true,
              show_if: ->(*) { represented&.project&.module_enabled?(:bim) }
     end
 

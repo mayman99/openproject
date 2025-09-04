@@ -16,6 +16,8 @@ en:
     recommended: 'recommended'
     not_recommended: 'not recommended'
     no_viewpoints: 'No viewpoints'
+    no_viewpoints_available: 'No viewpoints available'
+    select_viewpoints: 'Select BCF viewpoints'
     new_badge: "New"
     exceptions:
       file_invalid: "BCF file invalid"
@@ -85,6 +87,9 @@ en:
       bcf_v2_1: "Full access to the BCF v2.1 API"
       bcf_v2_1_text: "Application will receive full read & write access to the OpenProject BCF API v2.1 to perform actions on your behalf."
 
+  attributes:
+    bcf_viewpoint_ids: "BCF viewpoints"
+
   activerecord:
     models:
       bim/ifc_models/ifc_model: "IFC model"
@@ -99,6 +104,8 @@ en:
         reference_links: "Reference links"
         stage: "Stage"
         viewpoint: "Viewpoint"
+      work_package:
+        bcf_viewpoint_ids: "BCF viewpoints"
     errors:
       models:
         bim/ifc_models/ifc_model:

@@ -1,0 +1,144 @@
+<div class="intelligent-work-package-creator">
+  <!-- Python Connection Status -->
+  <div class="connection-status" [ngClass]="'status-' + pythonConnectionStatus">
+    <span class="icon" 
+          [class.icon-checkmark]="pythonConnectionStatus === 'connected'"
+          [class.icon-error]="pythonConnectionStatus === 'error'"
+          [class.icon-help]="pythonConnectionStatus === 'unknown'">
+    </span>
+    <span class="status-text">
+      {{ pythonConnectionStatus === 'connected' ? 'AI Analysis Ready' :
+         pythonConnectionStatus === 'error' ? 'AI Analysis Unavailable' :
+         'Testing AI Connection...' }}
+    </span>
+    <button *ngIf="pythonConnectionStatus === 'error'" 
+            class="btn btn-sm" 
+            (click)="testPythonConnection()">
+      Retry
+    </button>
+  </div>
+
+  <!-- Mode Toggle -->
+  <div class="mode-toggle">
+    <label class="form-check-label">
+      <input type="checkbox" 
+             [(ngModel)]="batchMode" 
+             (change)="toggleBatchMode()"
+             class="form-check-input">
+      Batch Mode (Multiple Activities)
+    </label>
+  </div>
+
+  <!-- Single Activity Mode -->
+  <div *ngIf="!batchMode" class="single-activity-mode">
+    <h3>Create Work Package from Activity Description</h3>
+    
+    <div class="form-group">
+      <label for="activity-description">Activity Description *</label>
+      <textarea id="activity-description"
+                [formControl]="activityControl"
+                class="form-control"
+                rows="3"
+                placeholder="Describe the construction activity in natural language, e.g., 'Installing HVAC ducts in conference rooms on the 3rd floor'">
+      </textarea>
+      
+      <div *ngIf="activityControl.invalid && activityControl.touched" class="error-message">
+        <span *ngIf="activityControl.errors?.['required']">Activity description is required</span>
+        <span *ngIf="activityControl.errors?.['minlength']">Description must be at least 10 characters</span>
+      </div>
+    </div>
+
+    <!-- Suggestions -->
+    <div class="suggestions" *ngIf="suggestions.length > 0">
+      <h4>Example Activities:</h4>
+      <div class="suggestion-chips">
+        <button *ngFor="let suggestion of suggestions" 
+                class="btn btn-sm btn-outline-secondary suggestion-chip"
+                (click)="useSuggestion(suggestion)">
+          {{ suggestion }}
+        </button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary"
+              [disabled]="!canCreateFromActivity"
+              (click)="createFromActivity()">
+        <span *ngIf="isProcessing" class="spinner-border spinner-border-sm" role="status"></span>
+        {{ isProcessing ? 'Processing...' : 'Create Work Package' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- Batch Activity Mode -->
+  <div *ngIf="batchMode" class="batch-activity-mode">
+    <h3>Create Multiple Work Packages from Activity Descriptions</h3>
+    
+    <div class="batch-activities">
+      <div *ngFor="let activity of batchActivities; let i = index" class="batch-activity-item">
+        <div class="form-group">
+          <label [for]="'batch-activity-' + i">Activity {{ i + 1 }} *</label>
+          <div class="input-group">
+            <textarea [id]="'batch-activity-' + i"
+                      [(ngModel)]="batchActivities[i]"
+                      class="form-control"
+                      rows="2"
+                      placeholder="Describe construction activity...">
+            </textarea>
+            <div class="input-group-append">
+              <button *ngIf="batchActivities.length > 1"
+                      class="btn btn-outline-danger"
+                      (click)="removeBatchActivity(i)"
+                      type="button">
+                <span class="icon icon-remove"></span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <button class="btn btn-sm btn-outline-primary add-activity-btn"
+              (click)="addBatchActivity()">
+        <span class="icon icon-add"></span> Add Another Activity
+      </button>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary"
+              [disabled]="!canProcessBatch"
+              (click)="processBatchActivities()">
+        <span *ngIf="isProcessing" class="spinner-border spinner-border-sm" role="status"></span>
+        {{ isProcessing ? 'Processing...' : 'Create Work Packages' }}
+      </button>
+    </div>
+
+    <!-- Batch Results -->
+    <div *ngIf="batchResults.length > 0" class="batch-results">
+      <h4>Processing Results</h4>
+      <div class="results-list">
+        <div *ngFor="let result of batchResults" 
+             class="result-item"
+             [ngClass]="{'success': result.success, 'error': !result.success}">
+          
+          <div class="result-header">
+            <span class="icon" 
+                  [class.icon-checkmark]="result.success"
+                  [class.icon-error]="!result.success">
+            </span>
+            <strong>{{ result.description | slice:0:60 }}{{ result.description.length > 60 ? '...' : '' }}</strong>
+          </div>
+          
+          <div *ngIf="result.success && result.work_package" class="result-details success-details">
+            ✓ Created: <a [href]="'/work_packages/' + result.work_package.id" target="_blank">
+              {{ result.work_package.subject }}
+            </a>
+          </div>
+          
+          <div *ngIf="!result.success" class="result-details error-details">
+            ✗ Error: {{ result.error }}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

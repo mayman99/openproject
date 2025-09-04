@@ -3,7 +3,7 @@ Type: select
 Choices: skip, install
 Translations: Skip, Install Subversion repository support
 Default: skip
-Description: Do you want to use this wizard to setup Subversion repositories support for _APP_NAME_?
+Description: Do you want to use this wizard to setup Subversion repositories support for ?
  We can automatically set up to create and host Subversion repositories using Apache.
  .
  If you choose NOT to use this wizard, you will have to manually setup Subversion support if you decide to use it at some later point.
@@ -13,19 +13,19 @@ Type: select
 Choices: skip, install
 Translations: Skip, Install Git repository support
 Default: skip
-Description: Do you want to use this wizard to setup Git repositories support for _APP_NAME_?
+Description: Do you want to use this wizard to setup Git repositories support for ?
  We can automatically set up to create and host Git repositories using Apache.
  .
  If you choose NOT to use this wizard, you will have to manually setup Git support if you decide to use it at some later point.
 
 Template: repositories/svn-path
 Type: string
-Default: /var/db/_APP_NAME_/svn
+Default: /var/db//svn
 Description: Enter the path to the directory that hosts the SVN repositories:
 
 Template: repositories/git-path
 Type: string
-Default: /var/db/_APP_NAME_/git
+Default: /var/db//git
 Description: Enter the path to the directory that hosts the Git repositories:
 
 Template: repositories/git-http-backend
@@ -36,7 +36,7 @@ Description: Enter the path to the git http backend CGI directory.
 
 Template: repositories/api-key
 Type: string
-Description: Enter the API key used to communicate with _APP_NAME_:
+Description: Enter the API key used to communicate with :
  For the repository integration to work, an API key is required.
 
 Template: repositories/apache-wrapper-token

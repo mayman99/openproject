@@ -32,6 +32,7 @@ import {
 } from '@angular/core';
 import { OpSharedModule } from 'core-app/shared/shared.module';
 import { NgxGalleryModule } from '@kolkov/ngx-gallery';
+import { NgSelectModule } from '@ng-select/ng-select';
 import { DisplayFieldService } from 'core-app/shared/components/fields/display/display-field.service';
 import { BcfThumbnailDisplayField } from 'core-app/features/bim/bcf/fields/display/bcf-thumbnail-field.module';
 import { BcfDetectorService } from 'core-app/features/bim/bcf/helper/bcf-detector.service';
@@ -48,6 +49,12 @@ import { RevitBridgeService } from 'core-app/features/bim/revit_add_in/revit-bri
 import { WorkPackageResource } from 'core-app/features/hal/resources/work-package-resource';
 import isNewResource from 'core-app/features/hal/helpers/is-new-resource';
 import { RefreshButtonComponent } from 'core-app/features/bim/ifc_models/toolbar/import-export-bcf/refresh-button.component';
+import { BcfViewpointEditFieldComponent } from 'core-app/features/bim/bcf/fields/bcf-viewpoint-edit-field.component';
+import { EditFieldService } from 'core-app/shared/components/fields/edit/edit-field.service';
+import { BcfViewpointCaptureComponent } from 'core-app/features/bim/bcf/bcf-viewpoint-capture/bcf-viewpoint-capture.component';
+import { BcfViewpointCreationService } from 'core-app/features/bim/bcf/helper/bcf-viewpoint-creation.service';
+import { BimWorkPackageInlineCreateService } from 'core-app/features/bim/bcf/wp-inline-create/bim-wp-inline-create.service';
+import { WorkPackageInlineCreateService } from 'core-app/features/work-packages/components/wp-inline-create/wp-inline-create.service';
 
 /**
  * Determines based on the current user agent whether
@@ -66,6 +73,7 @@ export const viewerBridgeServiceFactory = (injector:Injector) => {
   imports: [
     OpSharedModule,
     NgxGalleryModule,
+    NgSelectModule,
   ],
   providers: [
     {
@@ -73,9 +81,14 @@ export const viewerBridgeServiceFactory = (injector:Injector) => {
       useFactory: viewerBridgeServiceFactory,
       deps: [Injector],
     },
+    {
+      provide: WorkPackageInlineCreateService,
+      useClass: BimWorkPackageInlineCreateService,
+    },
     BcfDetectorService,
     BcfPathHelperService,
     ViewpointsService,
+    BcfViewpointCreationService,
   ],
   declarations: [
     BcfWpAttributeGroupComponent,
@@ -83,6 +96,8 @@ export const viewerBridgeServiceFactory = (injector:Injector) => {
     BcfImportButtonComponent,
     BcfExportButtonComponent,
     RefreshButtonComponent,
+    BcfViewpointEditFieldComponent,
+    BcfViewpointCaptureComponent,
   ],
   exports: [
     BcfImportButtonComponent,
@@ -112,6 +127,13 @@ export class OpenprojectBcfModule {
       .addFieldType(BcfThumbnailDisplayField, 'bcfThumbnail', [
         'BCF Thumbnail',
       ]);
+
+    const editFieldService = injector.get(EditFieldService);
+    editFieldService
+      .addFieldType(BcfViewpointEditFieldComponent, 'bcf-viewpoints', [
+        'BCF Viewpoints',
+      ])
+      .addSpecificFieldType('WorkPackage', BcfViewpointEditFieldComponent, 'bcf_viewpoint_ids', ['bcf_viewpoint_ids']);
 
     const hookService = injector.get(HookService);
     hookService.register('prependedAttributeGroups', (workPackage:WorkPackageResource) => {

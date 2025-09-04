@@ -78,7 +78,7 @@ module Settings
         default: "OpenProject"
       },
       attachment_max_size: {
-        default: 5120
+        default: 5120000
       },
       # Existing setting
       attachment_whitelist: {
@@ -494,7 +494,7 @@ module Settings
       # Maximum size of files that can be displayed
       # inline through the file viewer (in KB)
       file_max_size_displayed: {
-        default: 512
+        default: 5120000
       },
       first_week_of_year: {
         default: nil,

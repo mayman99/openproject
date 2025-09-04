@@ -1,0 +1,72 @@
+<div class="inline-edit--container">
+  <div class="inline-edit--display-field">
+    <div class="inline-edit--display-field-value">
+      <ng-container *ngIf="selectedViewpoints.length > 0; else noViewpointsSelected">
+        <span class="bcf-viewpoint-selection">
+          {{ selectedViewpoints.length }} viewpoint(s) selected
+        </span>
+        <ul class="bcf-viewpoint-list">
+          <li *ngFor="let viewpoint of selectedViewpoints" 
+              class="bcf-viewpoint-item">
+            {{ viewpoint.name }}
+          </li>
+        </ul>
+      </ng-container>
+      <ng-template #noViewpointsSelected>
+        <span class="inline-edit--display-field-value -placeholder">
+          {{ text.placeholder }}
+        </span>
+      </ng-template>
+    </div>
+  </div>
+
+  <div class="inline-edit--edit-field">
+    <div class="inline-edit--field">
+      <ng-select
+        #ngSelectComponent
+        [(ngModel)]="selectedViewpoints"
+        [items]="availableViewpoints"
+        [multiple]="true"
+        [clearable]="true"
+        [searchable]="true"
+        [loading]="loading"
+        [loadingText]="text.loadingText"
+        [placeholder]="text.selectViewpoints"
+        [appendTo]="appendTo"
+        bindLabel="name"
+        bindValue="id"
+        (open)="onOpen()"
+        (close)="onClose()"
+        class="ng-select-autocomplete">
+        
+        <ng-option *ngFor="let viewpoint of availableViewpoints" 
+                   [value]="viewpoint"
+                   [disabled]="false">
+          {{ viewpoint.name }}
+        </ng-option>
+        
+        <ng-template ng-notfound-tmp>
+          <div class="ng-option disabled">
+            {{ text.noViewpointsAvailable }}
+          </div>
+        </ng-template>
+      </ng-select>
+    </div>
+
+    <div class="inline-edit--controls">
+      <button type="button"
+              class="inline-edit--control inline-edit--control-save"
+              [title]="text.save"
+              (click)="handler.handleUserSubmit()"
+              [disabled]="handler.inFlight">
+        <op-icon icon-classes="icon-checkmark"></op-icon>
+      </button>
+      <button type="button"
+              class="inline-edit--control inline-edit--control-cancel"
+              [title]="text.cancel"
+              (click)="handler.handleUserCancel()">
+        <op-icon icon-classes="icon-cancel"></op-icon>
+      </button>
+    </div>
+  </div>
+</div>

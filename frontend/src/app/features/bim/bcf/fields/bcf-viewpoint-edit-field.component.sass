@@ -1,0 +1,39 @@
+.bcf-viewpoint-selection
+  font-weight: 500
+  color: var(--primary-color)
+
+.bcf-viewpoint-list
+  list-style: none
+  padding: 0.25rem 0
+  margin: 0
+  
+  .bcf-viewpoint-item
+    padding: 0.125rem 0
+    font-size: 0.875rem
+    color: var(--body-font-color)
+    
+    &:before
+      content: "• "
+      color: var(--primary-color)
+      margin-right: 0.25rem
+
+.ng-select-autocomplete
+  .ng-select
+    min-height: 38px
+  
+  .ng-option
+    padding: 8px 12px
+    white-space: normal
+    word-break: break-word
+  
+  .ng-option.ng-option-selected
+    background-color: var(--primary-color-dark)
+    color: white
+  
+  .ng-option.ng-option-highlighted
+    background-color: var(--primary-color)
+    color: white
+
+.inline-edit--display-field-value.-placeholder
+  color: var(--gray-dark)
+  font-style: italic
